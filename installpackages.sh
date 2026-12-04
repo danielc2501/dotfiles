@@ -1,42 +1,47 @@
 #!/usr/bin/env bash
+# Install the packages I usually use on top of a fresh Omarchy install.
+#
+# Run it from a terminal (it asks for your sudo password):
+#   ./installpackages.sh
+#
+# It only installs what's missing and does not upgrade the system; run
+# `omarchy update` for that, since it snapshots the system first and runs
+# Omarchy's migrations.
 
-set -e
+set -euo pipefail
 
-echo "==> Updating system"
-sudo pacman -Syu --noconfirm
+cd "$(dirname "$0")"
 
-# Install base tools
-echo "==> Installing base dependencies"
-sudo pacman -S --needed --noconfirm base-devel git
-
-# Install yay if not present
-if ! command -v yay &> /dev/null; then
-    echo "==> Installing yay"
-    git clone https://aur.archlinux.org/yay.git /tmp/yay
-    (cd /tmp/yay && makepkg -si --noconfirm)
-    rm -rf /tmp/yay
-else
-    echo "==> yay already installed"
+if ! command -v omarchy &>/dev/null; then
+  echo "!! This script expects Omarchy (the omarchy command wasn't found)" >&2
+  exit 1
 fi
 
-# Install official repo packages
+read_list() {
+  # One package per line; blank lines and # comments are ignored.
+  grep -v -E '^\s*(#|$)' "$1"
+}
+
 if [[ -f pkglist-pacman.txt ]]; then
-    echo "==> Installing official repo packages"
-    sudo pacman -S --needed --noconfirm $(< pkglist-pacman.txt)
+  echo "==> Installing repo packages"
+  mapfile -t pkgs < <(read_list pkglist-pacman.txt)
+  (( ${#pkgs[@]} )) && omarchy pkg add "${pkgs[@]}"
 else
-    echo "!! pkglist-pacman.txt not found"
+  echo "!! pkglist-pacman.txt not found"
 fi
 
-# Install AUR packages
 if [[ -f pkglist-aur.txt ]]; then
-    echo "==> Installing AUR packages"
-    yay -S --needed --noconfirm $(< pkglist-aur.txt)
+  echo "==> Installing AUR packages"
+  mapfile -t pkgs < <(read_list pkglist-aur.txt)
+  if (( ${#pkgs[@]} )); then
+    if omarchy pkg aur accessible; then
+      omarchy pkg aur add "${pkgs[@]}"
+    else
+      echo "!! The AUR is unreachable right now; skipped: ${pkgs[*]}"
+    fi
+  fi
 else
-    echo "!! pkglist-aur.txt not found"
+  echo "!! pkglist-aur.txt not found"
 fi
 
-echo "Updating Yay packages..."
-yay -Syu
-
-echo "==> All done!"
-
+echo "==> All done! Run 'omarchy update' to bring the whole system up to date."

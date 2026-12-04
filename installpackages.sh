@@ -44,4 +44,19 @@ else
   echo "!! pkglist-aur.txt not found"
 fi
 
+echo "==> Creating web apps (opened at login by hypr/autostart.lua)"
+icons=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png
+add_webapp() {
+  local name=$1 url=$2 icon=$3
+  if [[ -f "$HOME/.local/share/applications/$name.desktop" ]]; then
+    echo "    $name already exists"
+  else
+    omarchy webapp install "$name" "$url" "$icon"
+  fi
+}
+add_webapp "GTO Wizard" "https://app.gtowizard.com" "applications-games"
+add_webapp "Toggl" "https://track.toggl.com/timer" "$icons/toggl.png"
+add_webapp "Google Calendar" "https://calendar.google.com" "$icons/google-calendar.png"
+add_webapp "Asana" "https://app.asana.com" "$icons/asana.png"
+
 echo "==> All done! Run 'omarchy update' to bring the whole system up to date."

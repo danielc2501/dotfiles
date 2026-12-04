@@ -2,6 +2,7 @@
 1password-cli
 aether
 alacritty
+anki
 asdcontrol
 base
 base-devel
@@ -83,8 +84,8 @@ noto-fonts-cjk
 noto-fonts-emoji
 noto-fonts-extra
 nss-mdns
-obs-studio
 obsidian
+obs-studio
 omarchy-keyring
 omarchy-nvim
 opencode

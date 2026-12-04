@@ -62,3 +62,8 @@ o.bind("SUPER + SHIFT + H", "Swap window to the left", hl.dsp.window.swap({ dire
 o.bind("SUPER + SHIFT + L", "Swap window to the right", hl.dsp.window.swap({ direction = "r" }))
 o.bind("SUPER + SHIFT + K", "Swap window up", hl.dsp.window.swap({ direction = "u" }))
 o.bind("SUPER + SHIFT + J", "Swap window down", hl.dsp.window.swap({ direction = "d" }))
+
+-- App hotkeys
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
+o.bind("SUPER + R", "Terminal", o.launch_terminal())
+o.rebind("SUPER + O", "Obsidian", { launch = "obsidian -disable-gpu --enable-wayland-ime", focus = "^obsidian$" })  -- was: Pop window out (float & pin)
